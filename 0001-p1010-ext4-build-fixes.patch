@@ -1,0 +1,76 @@
+--- a/Makefile
++++ b/Makefile
+@@ -1,7 +1,7 @@
+ VERSION = 2
+ PATCHLEVEL = 6
+ SUBLEVEL = 35
+-EXTRAVERSION = .7-CL615624
++EXTRAVERSION = .7-CL1161315
+ NAME = Yokohama
+ 
+ # *DOCUMENTATION*
+@@ -189,7 +189,7 @@
+ # Note: Some architectures assign CROSS_COMPILE in their arch/*/Makefile
+ export KBUILD_BUILDHOST := $(SUBARCH)
+ ARCH		?= arm
+-CROSS_COMPILE  ?= ../../../prebuilt/linux-x86/toolchain/arm-eabi-4.4.3/bin/arm-eabi-
++CROSS_COMPILE  ?= arm-eabi-
+ 
+ 
+ # Architecture as present in compile.h
+--- a/kernel/timeconst.pl
++++ b/kernel/timeconst.pl
+@@ -370,7 +370,7 @@
+ 	}
+ 
+ 	@val = @{$canned_values{$hz}};
+-	if (!defined(@val)) {
++	if (!@val) {
+ 		@val = compute_values($hz);
+ 	}
+ 	output($hz, @val);
+--- a/arch/arm/mach-omap2/samsung.mk
++++ b/arch/arm/mach-omap2/samsung.mk
+@@ -26,7 +26,7 @@
+ ifeq ($(machine-y),omap2)
+ 
+ omap_samsung_plat = arch/arm/plat-$(word 1,$(plat-y))/
+-omap_samsung_plat_inc_path = $(omap_samsung_plat)include
++omap_samsung_plat_inc_path = $(srctree)/$(omap_samsung_plat)include
+ 
+ ifdef CONFIG_SAMSUNG_HW_EMU_BOARD
+ OMAP_SAMSUNG_MUX_FILE_NAME = $(shell printf "mux_%s_rev_e%02d" $(CONFIG_SAMSUNG_BOARD_NAME) $(CONFIG_SAMSUNG_EMU_HW_REV))
+--- a/security/smc/omap3/bridge_pub2sec.S
++++ b/security/smc/omap3/bridge_pub2sec.S
+@@ -18,6 +18,7 @@
+  */
+ 
+ .text
++.arch_extension sec
+ 
+ #define SMICODEPUB_IRQ_END   0xFE
+ #define SMICODEPUB_FIQ_END   0xFD
+--- a/drivers/switch/switch_sio.c
++++ b/drivers/switch/switch_sio.c
+@@ -323,6 +323,8 @@
+ #ifdef CONFIG_FSA9480_MICROUSB
+ 	int cable_state = get_real_usbic_state();
+ 	//  int cable_state = get_usbic_state();
++#else
++	int cable_state = 0;	/* P1010: no micro-USB switch IC, nothing to query */
+ #endif
+ 
+ 	sprintf(buf, "%s\n", (cable_state == MICROUSBIC_USB_CABLE)?"USB_STATE_CONFIGURED":"USB_STATE_NOTCONFIGURED");
+--- a/scripts/mkcompile_h
++++ b/scripts/mkcompile_h
+@@ -64,8 +64,8 @@
+   echo \#define UTS_VERSION \"`echo $UTS_VERSION | $UTS_TRUNCATE`\"
+ 
+   echo \#define LINUX_COMPILE_TIME \"`date +%T`\"
+-  echo \#define LINUX_COMPILE_BY \"DooMLoRD\"
+-  echo \#define LINUX_COMPILE_HOST \"UtterChaos\"
++  echo \#define LINUX_COMPILE_BY \"${KBUILD_BUILD_USER:-p1010}\"
++  echo \#define LINUX_COMPILE_HOST \"${KBUILD_BUILD_HOST:-ext4-kernel}\"
+ 
+   domain=`dnsdomainname 2> /dev/null`
+   if [ -z "$domain" ]; then

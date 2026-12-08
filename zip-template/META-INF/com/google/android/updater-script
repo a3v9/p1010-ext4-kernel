@@ -1,0 +1,13 @@
+ui_print("GT-P1010 stock kernel + ext4/FUSE");
+ui_print("Device is identified by its partition layout,");
+ui_print("not by build properties. Checked before writing.");
+show_progress(1.000000, 10);
+package_extract_file("busybox", "/tmp/p1010k/busybox");
+package_extract_file("redbend_ua", "/tmp/p1010k/redbend_ua");
+package_extract_file("flash_kernel.sh", "/tmp/p1010k/flash_kernel.sh");
+package_extract_file("normalboot.img", "/tmp/p1010k/normalboot.img");
+set_perm(0, 0, 0755, "/tmp/p1010k/busybox");
+set_perm(0, 0, 0755, "/tmp/p1010k/redbend_ua");
+set_perm(0, 0, 0755, "/tmp/p1010k/flash_kernel.sh");
+assert(run_program("/tmp/p1010k/flash_kernel.sh") == 0);
+ui_print("Done. Reboot to start the new kernel.");
